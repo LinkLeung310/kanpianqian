@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="查电影里的惊吓、打斗、动物遇险等内容提示。只看你关心的，剧情留给电影。">
+  <title>看片前 · 无剧透观影提示</title>
+  <link rel="icon" href="./favicon.svg?v=3" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./app.js?v=3"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell bar">
+      <a class="brand" href="./" aria-label="看片前首页">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" width="19" height="19"><rect x="3.5" y="5.5" width="17" height="13" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="m10 9 4 3-4 3V9Z" fill="currentColor"/></svg>
+        </span>
+        <span>看片前</span>
+      </a>
+      <a class="method-link" href="#sources">资料来源</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="headline">
+      <h1 id="headline">看片前，先看一眼。</h1>
+      <p class="intro">查惊吓、暴力、动物遇险等观影提示，剧透留在门外。</p>
+      <div class="search-box" role="search">
+        <label class="sr-only" for="title-search">搜索电影</label>
+        <svg class="search-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input id="title-search" type="search" placeholder="输入中文或英文片名" autocomplete="off" enterkeyhint="search">
+        <button id="clear-search" type="button" class="subtle" hidden>清空</button>
+      </div>
+      <div class="examples" aria-label="试搜片名">
+        <span>试试</span>
+        <button class="example" type="button" data-example="哪吒2">哪吒2</button>
+        <button class="example" type="button" data-example="疯狂动物城2">疯狂动物城2</button>
+        <button class="example" type="button" data-example="荒野机器人">荒野机器人</button>
+      </div>
+    </section>
+    <section class="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <h2 id="catalog-title">浏览片库</h2>
+        <p id="result-count" role="status"></p>
+      </div>
+      <div id="collections" class="collections" role="group" aria-label="浏览片库"></div>
+      <div class="filter-row">
+        <span class="filter-label" aria-hidden="true">内容提示</span>
+        <div id="filters" class="filters" role="group" aria-label="按已注明的内容筛选"></div>
+      </div>
+      <div id="film-grid" class="film-grid"></div>
+      <div class="load-row"><button class="primary" id="load-more" type="button" hidden>显示更多</button></div>
+      <div id="empty-state" class="empty" hidden>
+        <h3>没有找到匹配的电影</h3>
+        <p>试试另一个片名，或者清除内容筛选。</p>
+        <button type="button" id="reset-search" class="primary">重置搜索</button>
+      </div>
+      <noscript><p>此页面需要启用 JavaScript 才能按片名查询。</p></noscript>
+    </section>
+    <section class="sources" id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">资料怎么核对</h2>
+      <p>电影附有官方参考页或开放数据来源。我们用中文概括明确注明的内容，隐藏剧情结果和时间点。<strong>“暂无核实”表示现有来源未提供足够信息。</strong></p>
+      <p>提示以来源所列版本为准。原始分类页可能含剧透。本站是独立工具。</p>
+      <p>含有新加坡资讯通信媒体发展局（IMDA）发布的 <a href="https://data.gov.sg/datasets/d_ee0231c767e05c37f61e01923df2e461/view">Film Classification Database (2023 to 2025)</a> 数据，2026-11-29 从 data.gov.sg 获取，按 <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence 1.0</a> 译写和归类。</p>
+      <p>含有魁北克政府开放电影分级目录的核对资料。<a href="https://donneesquebec.ca/recherche/dataset/classement-des-long-metrages-diffuses-sur-le-territoire-quebecois">资料与 CC0 许可</a>。</p>
+    </section>
+  </main>
+  <footer class="shell site-footer"><a class="brand" href="./">看片前</a><span>无剧透观影提示</span></footer>
+  <dialog id="film-dialog" aria-labelledby="film-title">
+    <div class="dialog-body">
+      <form method="dialog" class="close-form">
+        <button class="close" type="submit" aria-label="关闭详情">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <div class="film-header">
+        <figure class="poster">
+          <div class="poster-frame" id="poster-frame"></div>
+          <figcaption id="poster-credit"></figcaption>
+        </figure>
+        <div class="film-heading">
+          <h2 id="film-title"></h2>
+          <p id="film-meta" class="muted"></p>
+          <div id="film-summary" class="card-tags" aria-label="已核实的内容提示"></div>
+        </div>
+      </div>
+      <section class="film-content" aria-labelledby="content-title">
+        <h3 id="content-title">无剧透提示</h3>
+        <dl id="film-details"></dl>
+        <p id="unverified-tags" class="unverified" hidden></p>
+      </section>
+      <div class="dialog-actions">
+        <a id="film-source" target="_blank" rel="noopener noreferrer" class="source-link">参考分类页（可能剧透）</a>
+        <button id="copy-link" type="button" class="primary">复制这部电影的链接</button>
+      </div>
+      <p id="copy-status" role="status" class="copy-status"></p>
+      <input id="share-address" type="text" readonly aria-label="影片分享链接" hidden>
+    </div>
+  </dialog>
+</body>
+</html>

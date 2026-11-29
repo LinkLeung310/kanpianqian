@@ -1,0 +1,76 @@
+const au = "https://www.classification.gov.au/titles/";
+const bbfc = "https://www.bbfc.co.uk/release/";
+const ifco = "https://www.ifco.ie/en/ifco/pages/";
+
+const chinese = [
+  ["ne-zha-2", "哪吒之魔童闹海", "Ne Zha 2", 2025, au + "ne-zha-2-0", { injury: "有奇幻战斗与可见伤势。", loss: "涉及哀伤主题。", language: "有不雅用语。" }, ["哪吒2", "魔童闹海"]],
+  ["detective-chinatown-1900", "唐探1900", "Detective Chinatown 1900", 2025, au + "detective-chinatown-1900-0", { injury: "有强烈暴力和受伤画面。", language: "有不雅用语。" }, ["唐人街探案1900"]],
+  ["wandering-earth-2", "流浪地球2", "The Wandering Earth II", 2023, au + "wandering-earth-ii", { injury: "有动作暴力。", language: "有不雅用语。" }, ["流浪地球第二部", "The Wandering Earth 2"]],
+  ["pegasus-3", "飞驰人生3", "Pegasus 3", 2026, ifco + "0E59D1E7004BCD7A", { fear: "有轻微威胁场面。", language: "有轻微不雅用语。" }],
+  ["dead-to-rights", "南京照相馆", "Dead to Rights", 2025, au + "dead-rights-0", { fear: "有持续威胁场面。", injury: "有强烈暴力。", language: "有不雅用语。" }],
+  ["nobody", "浪浪山小妖怪", "Nobody", 2025, au + "nobody-5", { fear: "部分奇幻威胁场面可能让年幼观众不安。", injury: "有动画打斗。", language: "有不雅用语。" }],
+  ["ne-zha", "哪吒之魔童降世", "Ne Zha", 2019, au + "ne-zha", { injury: "有动画打斗。", language: "有不雅用语。" }, ["哪吒1", "魔童降世"]],
+  ["wandering-earth", "流浪地球", "The Wandering Earth", 2019, au + "wandering-earth-0", { language: "有不雅用语。" }, ["流浪地球1"]],
+  ["blades-of-guardians", "镖人：风起大漠", "Blades of the Guardians", 2026, au + "blades-guardians", { fear: "有威胁场面。", injury: "有较强烈的武打和受伤画面。" }, ["镖人", "风起大漠"]],
+  ["scare-out", "惊蛰无声", "Scare Out", 2026, ifco + "86F6383700476144", { fear: "有较强威胁场景。", injury: "有较强动作暴力。" }],
+  ["hi-mom", "你好，李焕英", "Hi, Mom", 2021, au + "hi-mom-1", { injury: "有喜剧式肢体冲突。", language: "有不雅用语。" }],
+  ["full-river-red", "满江红", "Full River Red", 2023, au + "full-river-red", { injury: "有强烈暴力和受伤细节。", language: "有不雅用语。" }],
+  ["no-more-bets", "孤注一掷", "No More Bets", 2023, bbfc + "no-more-bets-q29sbgvjdglvbjpwwc0xmde1nze5", { fear: "有威胁和紧张场景。", injury: "有强烈暴力及可见伤势。", flashes: "参考版本注明有闪烁画面。" }],
+  ["yolo", "热辣滚烫", "YOLO", 2024, bbfc + "yolo-q29sbgvjdglvbjpwwc0xmde5otc0", { injury: "有持续的拳击及可见伤势。", language: "有不雅用语。" }],
+  ["creation-of-the-gods-1", "封神第一部：朝歌风云", "Creation of the Gods I: Kingdom of Storms", 2023, bbfc + "creation-of-the-gods-i-kingdom-of-storms-q29sbgvjdglvbjpwwc0xmde2mdkz", { injury: "有较强烈的打斗和受伤画面。", fear: "有短暂的威胁场面。" }, ["封神第一部", "朝歌风云", "The Creation of the Gods I: Kingdom of Storms"]],
+  ["creation-of-the-gods-2", "封神第二部：战火西岐", "Creation of the Gods II: Demon Force", 2025, bbfc + "creation-of-the-gods-ii-demon-force-q29sbgvjdglvbjpwwc0xmdi3mjqy", { injury: "有激烈打斗及受伤画面。", fear: "有奇幻怪物带来的威胁场面。", flashes: "参考版本注明有闪烁画面。" }, ["封神第二部", "封神2", "战火西岐"]],
+  ["johnny-keep-walking", "年会不能停！", "Johnny Keep Walking!", 2023, bbfc + "johnny-keep-walking-q29sbgvjdglvbjpwwc0xmde4nzmw", { fear: "有轻微且偏喜剧的险情。", flashes: "参考版本注明有闪烁画面。" }],
+  ["a-place-called-silence", "默杀", "A Place Called Silence", 2024, au + "place-called-silence", { injury: "有较强烈暴力与受伤场面。", loss: "涉及哀伤与失去主题。" }],
+  ["article-20", "第二十条", "Article 20", 2024, au + "article-20", { injury: "有强烈暴力和受伤细节。" }],
+  ["new-gods-yang-jian", "新神榜：杨戬", "New Gods: Yang Jian", 2022, au + "new-gods-yang-jian", { injury: "有动画武打和受伤画面。", fear: "有追逐等紧张场面。", language: "有不雅用语。" }],
+  ["successor", "抓娃娃", "Successor", 2024, bbfc + "successor-q29sbgvjdglvbjpwwc0xmdizmdaz", { fear: "有轻微威胁场面。", injury: "有喜剧式打斗和少量血迹。", language: "有很轻微的不雅用语。" }],
+  ["better-days", "少年的你", "Better Days", 2019, bbfc + "better-days-q29sbgvjdglvbjpwwc00otg3njc", { fear: "有校园霸凌相关的强烈威胁。", injury: "有中度暴力和受伤细节。", language: "有不雅用语。" }],
+  ["legend-of-hei-2", "罗小黑战记2", "The Legend of Hei 2", 2025, au + "legend-hei-2", { injury: "有轻度奇幻及动画打斗。" }],
+  ["writers-odyssey-2", "刺杀小说家2", "A Writer’s Odyssey 2", 2025, bbfc + "a-writers-odyssey-2-q29sbgvjdglvbjpwwc0xmdmyoty3", { fear: "有奇幻怪物造成的威胁。", injury: "有打斗及受伤细节。", language: "有轻微不雅用语。" }],
+  ["lychee-road", "长安的荔枝", "The Lychee Road", 2025, au + "lychee-road", { injury: "有徒手及持械冲突，以及可见受伤。", fear: "有暴力威胁场面。" }],
+  ["chang-an", "长安三万里", "Chang An", 2023, "https://www.fvlb.org.nz/media/ogoej1jp/august-2024.pdf", { injury: "分级记录提示有暴力内容。" }, ["Chang An San Wan Li"]],
+  ["kung-fu-hustle", "功夫", "Kung Fu Hustle", 2004, "https://repertoire.cinema.mcc.gouv.qc.ca/film/246960", { injury: "分级记录提示有暴力内容。" }],
+];
+
+const international = [
+  ["zootopia-2", "疯狂动物城2", "Zootopia 2", 2025, au + "zootopia-2-0", { injury: "有轻度动画暴力。" }, ["Zootropolis 2", "动物方城市2"]],
+  ["avengers-endgame", "复仇者联盟4：终局之战", "Avengers: Endgame", 2019, au + "avengers-endgame-0", { injury: "有暴力场面。" }, ["复仇者联盟4", "复联4"]],
+  ["dune-2", "沙丘2", "Dune: Part Two", 2024, au + "dune-part-two", { injury: "有暴力场面。" }, ["沙丘第二部", "Dune Part 2"]],
+  ["avatar-3", "阿凡达：火与烬", "Avatar: Fire and Ash", 2025, au + "avatar-fire-and-ash", { injury: "有暴力场面。", language: "有不雅用语。", loss: "涉及失去家人后的悲伤。" }, ["阿凡达3"]],
+  ["avatar-2", "阿凡达：水之道", "Avatar: The Way of Water", 2022, au + "avatar-way-water", { injury: "有动作暴力场面。", language: "有不雅用语。" }, ["阿凡达2", "阿凡达水之道"]],
+  ["avatar", "阿凡达", "Avatar", 2009, au + "avatar-1", { injury: "有暴力场面。" }, ["阿凡达1"]],
+  ["dune", "沙丘", "Dune", 2021, au + "dune-14", { injury: "有暴力场面。" }, ["沙丘1"]],
+  ["titanic", "泰坦尼克号", "Titanic", 1997, au + "titanic-6", { language: "有程度较轻的不雅用语。" }],
+  ["inception", "盗梦空间", "Inception", 2010, au + "inception-1", { injury: "有暴力场面。" }, ["潜行凶间"]],
+  ["dark-knight", "蝙蝠侠：黑暗骑士", "The Dark Knight", 2008, au + "dark-knight-5", { injury: "动作暴力场面较多。" }, ["蝙蝠侠黑暗骑士"]],
+  ["parasite", "寄生虫", "Parasite", 2019, au + "parasite", { injury: "有强烈暴力画面。" }],
+  ["train-to-busan", "釜山行", "Train to Busan", 2016, au + "train-busan", { injury: "有强烈暴力内容。" }],
+  ["john-wick", "疾速追杀", "John Wick", 2014, au + "john-wick-1", { injury: "有强烈暴力画面。" }, ["杀神John Wick"]],
+  ["frozen", "冰雪奇缘", "Frozen", 2013, au + "frozen-1", { fear: "部分画面可能吓到年幼儿童。" }],
+  ["frozen-2", "冰雪奇缘2", "Frozen II", 2019, au + "frozen-ii", { fear: "部分画面可能吓到年幼儿童。" }, ["Frozen 2"]],
+  ["up", "飞屋环游记", "Up", 2009, au + "up-1", { fear: "有令观众害怕的场面。" }],
+  ["everything-everywhere", "瞬息全宇宙", "Everything Everywhere All at Once", 2022, au + "everything-everywhere-all-once", { injury: "有强烈暴力画面。" }],
+  ["ratatouille", "美食总动员", "Ratatouille", 2007, au + "ratatouille-1", { injury: "有轻度动画暴力。" }, ["料理鼠王"]],
+  ["super-mario", "超级马力欧兄弟大电影", "The Super Mario Bros. Movie", 2023, au + "super-mario-bros-movie", { injury: "有轻度动画打斗。", fear: "部分场面可能吓到年幼儿童。" }, ["超级马里奥兄弟大电影", "Super Mario Bros Movie"]],
+  ["demon-slayer-infinity", "鬼灭之刃：无限城篇 第一章 猗窝座再袭", "Demon Slayer: Kimetsu No Yaiba - Infinity Castle", 2025, au + "demon-slayer-kimetsu-no-yaiba-infinity-castle", { injury: "有强烈动画暴力画面。" }, ["鬼灭之刃无限城篇", "猗窝座再袭"]],
+  ["devil-wears-prada", "穿普拉达的女王", "The Devil Wears Prada", 2006, au + "devil-wears-prada-0", { language: "有轻度不雅用语。" }],
+  ["devil-wears-prada-2", "穿普拉达的女王2", "The Devil Wears Prada 2", 2026, au + "devil-wears-prada-2", { language: "有不雅用语。" }],
+  ["your-name", "你的名字。", "Your Name.", 2016, bbfc + "your-name-q29sbgvjdglvbjpwwc00mza3ndi", { language: "有中度不雅用语。", fear: "有轻度威胁场面。" }],
+  ["f1", "F1：狂飙飞车", "F1", 2025, au + "f1-2", { language: "有不雅用语。" }, ["F1狂飙飞车", "F1 The Movie"]],
+  ["minecraft-movie", "我的世界大电影", "A Minecraft Movie", 2025, au + "minecraft-movie", { injury: "有轻度奇幻打斗。", language: "有轻度不雅用语。", fear: "部分场面可能吓到年幼儿童。" }],
+  ["lilo-and-stitch-2025", "星际宝贝史迪奇", "Lilo & Stitch", 2025, au + "lilo-stitch-7", { injury: "有轻度暴力。" }, ["星际宝贝2025", "星际宝贝真人版"]],
+  ["superman-2025", "超人", "Superman", 2025, au + "superman-7", { injury: "有暴力内容。" }, ["超人2025"]],
+  ["dragon-2025", "驯龙高手", "How to Train Your Dragon", 2025, au + "how-train-your-dragon-5", { fear: "有轻度险情。", injury: "有轻度暴力画面。" }, ["驯龙高手2025", "驯龙高手真人版"]],
+  ["the-odyssey", "奥德赛", "The Odyssey", 2026, au + "odyssey-18", { injury: "有暴力场面。", language: "有不雅用语。" }],
+  ["toy-story-5", "玩具总动员5", "Toy Story 5", 2026, au + "toy-story-5-1", { injury: "有很轻微的暴力内容。" }],
+  ["project-hail-mary", "挽救计划", "Project Hail Mary", 2026, bbfc + "project-hail-mary-q29sbgvjdglvbjpwwc0xmtezmdq4", { fear: "有中等程度的威胁场面。", flashes: "参考版本注明有闪烁画面。" }],
+];
+
+function toFilm(region, [id, title, original, year, source, notes, aliases = []]) {
+  return { id, title, original, year, source, notes, aliases, region };
+}
+
+export const featuredFilms = [
+  ...chinese.map((film) => toFilm("chinese", film)),
+  ...international.map((film) => toFilm("international", film)),
+];
