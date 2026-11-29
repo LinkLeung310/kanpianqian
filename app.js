@@ -29,21 +29,28 @@ films.sort((a, b) => Number(verdicts.has(b.id)) - Number(verdicts.has(a.id)));
 
 const byId = (id) => document.getElementById(id);
 const search = byId("title-search");
+const hero = search.closest(".hero");
 const clear = byId("clear-search");
 const filterList = byId("filters");
+const filterLeaf = byId("filter-leaf");
 const collectionList = byId("collections");
 const grid = byId("film-grid");
 const empty = byId("empty-state");
 const more = byId("load-more");
 const dialog = byId("film-dialog");
+const copyButton = byId("copy-link");
 const shareAddress = byId("share-address");
 const copyStatus = byId("copy-status");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const filmMap = new Map(films.map((film) => [film.id, film]));
 const pageSize = 24;
 let selectedFilter = "";
 let selectedCollection = "";
 let activeFilm = null;
 let limit = pageSize;
+let filterFlip;
+let copyTimer;
+let copyAttempt = 0;
 
 function filmSubtitle(film) {
   const date = film.year ? String(film.year) : `${film.editionDate.slice(0, 4)} 年分级`;
@@ -61,11 +68,9 @@ function verdictFor(film) {
   return verdicts.get(film.id)?.status ?? "pending";
 }
 
-function renderPoster(film) {
-  const frame = byId("poster-frame");
-  const credit = byId("poster-credit");
+function renderPoster(film, frame, credit) {
   const artwork = posterFor(film.id);
-  const fallback = element("div", "title-card", "");
+  const fallback = element("span", "title-card", "");
   const shade = Array.from(film.id).reduce((total, char) => total + char.codePointAt(0), 0) % 4;
   fallback.dataset.tone = String(shade);
   fallback.setAttribute("aria-hidden", "true");
@@ -75,18 +80,22 @@ function renderPoster(film) {
   }
   frame.classList.remove("poster-loaded");
   frame.replaceChildren(fallback);
-  credit.textContent = "影片字卡";
+  if (credit) credit.textContent = "影片字卡";
   if (!artwork) {
     return;
   }
 
-  const source = element("a", "poster-source", "MoviePosterDB");
-  source.href = artwork.source;
-  source.target = "_blank";
-  source.rel = "noopener noreferrer";
-  source.setAttribute("aria-label", "在 MoviePosterDB 查看海报来源");
+  function showCredit(label, imageLoaded) {
+    if (!credit) return;
+    const source = element("a", "poster-source", label);
+    source.href = artwork.source;
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.setAttribute("aria-label", "在 MoviePosterDB 查看海报来源");
+    credit.replaceChildren(...(imageLoaded ? [source] : ["影片字卡 · ", source]));
+  }
   const image = document.createElement("img");
-  image.alt = `《${film.title}》电影海报`;
+  image.alt = credit ? `《${film.title}》电影海报` : "";
   image.decoding = "async";
   image.referrerPolicy = "origin";
   image.hidden = true;
@@ -95,16 +104,44 @@ function renderPoster(film) {
     frame.classList.add("poster-loaded");
     image.hidden = false;
     fallback.hidden = true;
-    credit.replaceChildren(source);
+    showCredit("MoviePosterDB", true);
   }, { once: true });
   image.addEventListener("error", () => {
     if (!frame.contains(image)) return;
     image.remove();
-    source.textContent = "查看海报来源";
-    credit.replaceChildren("影片字卡 · ", source);
+    showCredit("查看海报来源", false);
   }, { once: true });
   frame.append(image);
   image.src = artwork.image;
+}
+
+// The selected leaf flips between positions, adapted from UI Moments (MIT).
+function setVerdictFilter(next) {
+  if (next === selectedFilter) return;
+  const buttons = [...filterList.querySelectorAll("button")];
+  const previousIndex = buttons.findIndex((button) => button.dataset.filter === selectedFilter);
+  const nextIndex = buttons.findIndex((button) => button.dataset.filter === next);
+  filterFlip?.cancel();
+  const width = filterLeaf.getBoundingClientRect().width;
+  selectedFilter = next;
+  filterLeaf.style.setProperty("--filter-index", nextIndex);
+  if (reduceMotion.matches || !filterLeaf.animate) return;
+
+  const from = previousIndex * width;
+  const to = nextIndex * width;
+  const tilt = to > from ? -80 : 80;
+  filterFlip = filterLeaf.animate([
+    { transform: `translateX(${from}px)`, filter: "brightness(1)" },
+    { transform: `translate3d(${(from + to) / 2}px, 0, 12px) rotateY(${tilt}deg) scaleY(1.06)`, filter: "brightness(.91)" },
+    { transform: `translateX(${to}px)`, filter: "brightness(1)" },
+  ], { duration: 300, easing: "cubic-bezier(.45,.05,.25,1)" });
+}
+
+function resetCopyFeedback() {
+  clearTimeout(copyTimer);
+  delete copyButton.dataset.copied;
+  copyStatus.textContent = "";
+  copyStatus.classList.add("sr-only");
 }
 
 function searchResults(resetLimit = true) {
@@ -115,12 +152,13 @@ function searchResults(resetLimit = true) {
   );
   const shown = selectFilms(collection, search.value);
   const visible = shown.slice(0, limit);
+  hero.toggleAttribute("data-searching", Boolean(search.value.trim()));
   clear.hidden = !search.value;
   const count = shown.length > visible.length ? `显示 ${visible.length} / ${shown.length} 部` : `显示 ${shown.length} 部`;
   byId("result-count").textContent = `${count} · 已核对 ${verdicts.size} / ${films.length} 部`;
   empty.hidden = shown.length !== 0;
   more.hidden = shown.length <= visible.length;
-  for (const filter of filterList.children) {
+  for (const filter of filterList.querySelectorAll("button")) {
     filter.setAttribute("aria-pressed", String(filter.dataset.filter === selectedFilter));
   }
   for (const button of collectionList.children) {
@@ -146,13 +184,14 @@ function showFilm(film, updateAddress) {
   activeFilm = film;
   byId("film-title").textContent = film.title;
   byId("film-meta").textContent = filmSubtitle(film);
-  renderPoster(film);
+  renderPoster(film, byId("poster-frame"), byId("poster-credit"));
   const status = verdictFor(film);
   const verdict = byId("film-verdict");
   verdict.textContent = verdictLabels[status];
   verdict.dataset.status = status;
   shareAddress.hidden = true;
-  copyStatus.textContent = "";
+  copyAttempt++;
+  resetCopyFeedback();
   if (updateAddress) {
     history.pushState({ film: film.id }, "", urlForFilm(location.href, film.id));
   }
@@ -177,10 +216,23 @@ for (const [id, label] of [["", "全部"], ["yes", verdictLabels.yes], ["no", ve
   filter.type = "button";
   filter.dataset.filter = id;
   filter.addEventListener("click", () => {
-    selectedFilter = id;
+    setVerdictFilter(id);
     searchResults();
   });
   filterList.append(filter);
+}
+
+for (const id of ["interstellar", "ne-zha-2", "zootopia-2"]) {
+  const film = filmMap.get(id);
+  const button = element("button", "spotlight-card", "");
+  button.type = "button";
+  button.setAttribute("aria-label", `从热门海报打开《${film.title}》`);
+  const frame = element("span", "poster-frame", "");
+  frame.setAttribute("aria-hidden", "true");
+  renderPoster(film, frame);
+  button.append(frame);
+  button.addEventListener("click", () => showFilm(film, true));
+  byId("spotlight").append(button);
 }
 
 search.addEventListener("input", () => searchResults());
@@ -192,7 +244,7 @@ clear.addEventListener("click", () => {
 for (const example of document.querySelectorAll("button[data-example]")) {
   example.addEventListener("click", () => {
     search.value = example.dataset.example;
-    selectedFilter = "";
+    setVerdictFilter("");
     selectedCollection = "";
     searchResults();
     search.focus();
@@ -200,7 +252,7 @@ for (const example of document.querySelectorAll("button[data-example]")) {
 }
 byId("reset-search").addEventListener("click", () => {
   search.value = "";
-  selectedFilter = "";
+  setVerdictFilter("");
   selectedCollection = "";
   searchResults();
   search.focus();
@@ -212,18 +264,26 @@ more.addEventListener("click", () => {
   grid.children[firstNew]?.focus();
 });
 
-byId("copy-link").addEventListener("click", async () => {
+copyButton.addEventListener("click", async () => {
   if (!activeFilm) {
     return;
   }
+  const attempt = ++copyAttempt;
   const address = urlForFilm(location.href, activeFilm.id);
+  shareAddress.hidden = true;
+  resetCopyFeedback();
   try {
     await navigator.clipboard.writeText(address);
+    if (!dialog.open || attempt !== copyAttempt) return;
+    copyButton.dataset.copied = "";
     copyStatus.textContent = "已复制链接";
+    copyTimer = setTimeout(resetCopyFeedback, 1800);
   } catch {
+    if (!dialog.open || attempt !== copyAttempt) return;
     shareAddress.value = address;
     shareAddress.hidden = false;
     shareAddress.select();
+    copyStatus.classList.remove("sr-only");
     copyStatus.textContent = "请选择并复制下方链接";
   }
 });

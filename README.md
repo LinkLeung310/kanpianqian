@@ -13,3 +13,7 @@
 刀子结论参考豆瓣含剧透长评。[`verdicts.js`](./verdicts.js) 记录每条结论所依据的影评编号，可拼接到 `https://movie.douban.com/review/` 查阅。资料不足的影片显示「待核对」。
 
 匹配到的海报直接显示 [MoviePosterDB 的网页预览](https://movieposterdb.com/embed/docs)，并附对应海报来源链接。
+
+## UI 动效
+
+筛选动效和复制反馈改编自观默 UI Moments 的 [Leaf Tabs](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/index.html#L445) 与 [Copy Button](https://github.com/guanmo-ai/ui-moments/blob/a82d4693aa965034e676f0abf3bd4fcbdac8243c/gallery/originals/actions.html#L230)。[保留的 MIT 许可](./LICENSE-UI-MOMENTS.txt)。
