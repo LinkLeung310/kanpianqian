@@ -2,12 +2,9 @@ function normalizedTitle(text) {
   return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-export function selectFilms(films, searchText, filterId) {
+export function selectFilms(films, searchText) {
   const needle = normalizedTitle(searchText);
   const result = films.filter((film) => {
-    if (filterId && !film.notes[filterId]) {
-      return false;
-    }
     if (!needle) {
       return true;
     }

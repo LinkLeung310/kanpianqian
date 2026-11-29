@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="查电影里的惊吓、打斗、动物遇险等内容提示。只看你关心的，剧情留给电影。">
-  <title>看片前 · 无剧透观影提示</title>
+  <meta name="description" content="查一部电影有没有让人猝不及防的伤心情节，只看结论，不看剧透。">
+  <title>看片前 · 查电影有没有刀子</title>
   <link rel="icon" href="./favicon.svg?v=3" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=3">
-  <script type="module" src="./app.js?v=3"></script>
+  <link rel="stylesheet" href="./styles.css?v=4">
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
   <header class="site-header">
@@ -24,8 +24,8 @@
   </header>
   <main class="shell">
     <section class="hero" aria-labelledby="headline">
-      <h1 id="headline">看片前，先看一眼。</h1>
-      <p class="intro">查惊吓、暴力、动物遇险等观影提示，剧透留在门外。</p>
+      <h1 id="headline">这部电影有刀子吗？</h1>
+      <p class="intro">输入片名，只看结论，无剧透。</p>
       <div class="search-box" role="search">
         <label class="sr-only" for="title-search">搜索电影</label>
         <svg class="search-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -46,27 +46,24 @@
       </div>
       <div id="collections" class="collections" role="group" aria-label="浏览片库"></div>
       <div class="filter-row">
-        <span class="filter-label" aria-hidden="true">内容提示</span>
-        <div id="filters" class="filters" role="group" aria-label="按已注明的内容筛选"></div>
+        <div id="filters" class="filters" role="group" aria-label="按刀子结论筛选"></div>
       </div>
       <div id="film-grid" class="film-grid"></div>
       <div class="load-row"><button class="primary" id="load-more" type="button" hidden>显示更多</button></div>
       <div id="empty-state" class="empty" hidden>
         <h3>没有找到匹配的电影</h3>
-        <p>试试另一个片名，或者清除内容筛选。</p>
+        <p>试试另一个片名，或者清除筛选。</p>
         <button type="button" id="reset-search" class="primary">重置搜索</button>
       </div>
       <noscript><p>此页面需要启用 JavaScript 才能按片名查询。</p></noscript>
     </section>
     <section class="sources" id="sources" aria-labelledby="sources-title">
-      <h2 id="sources-title">资料怎么核对</h2>
-      <p>电影附有官方参考页或开放数据来源。我们用中文概括明确注明的内容，隐藏剧情结果和时间点。<strong>“暂无核实”表示现有来源未提供足够信息。</strong></p>
-      <p>提示以来源所列版本为准。原始分类页可能含剧透。本站是独立工具。</p>
-      <p>含有新加坡资讯通信媒体发展局（IMDA）发布的 <a href="https://data.gov.sg/datasets/d_ee0231c767e05c37f61e01923df2e461/view">Film Classification Database (2023 to 2025)</a> 数据，2026-11-29 从 data.gov.sg 获取，按 <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence 1.0</a> 译写和归类。</p>
-      <p>含有魁北克政府开放电影分级目录的核对资料。<a href="https://donneesquebec.ca/recherche/dataset/classement-des-long-metrages-diffuses-sur-le-territoire-quebecois">资料与 CC0 许可</a>。</p>
+      <h2 id="sources-title">判断依据</h2>
+      <p>参考豆瓣含剧透长评，判断影片是否有明显让人难过的情节。观感因人而异，资料不足的影片标为「待核对」。</p>
+      <p>部分片名来自新加坡资讯通信媒体发展局（IMDA）的 <a href="https://data.gov.sg/datasets/d_ee0231c767e05c37f61e01923df2e461/view">电影分级开放数据</a>，于 2026-11-29 获取，按 <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence 1.0</a> 整理。</p>
     </section>
   </main>
-  <footer class="shell site-footer"><a class="brand" href="./">看片前</a><span>无剧透观影提示</span></footer>
+  <footer class="shell site-footer"><a class="brand" href="./">看片前</a><span>无剧透查刀</span></footer>
   <dialog id="film-dialog" aria-labelledby="film-title">
     <div class="dialog-body">
       <form method="dialog" class="close-form">
@@ -82,16 +79,10 @@
         <div class="film-heading">
           <h2 id="film-title"></h2>
           <p id="film-meta" class="muted"></p>
-          <div id="film-summary" class="card-tags" aria-label="已核实的内容提示"></div>
+          <p id="film-verdict" class="verdict"></p>
         </div>
       </div>
-      <section class="film-content" aria-labelledby="content-title">
-        <h3 id="content-title">无剧透提示</h3>
-        <dl id="film-details"></dl>
-        <p id="unverified-tags" class="unverified" hidden></p>
-      </section>
       <div class="dialog-actions">
-        <a id="film-source" target="_blank" rel="noopener noreferrer" class="source-link">参考分类页（可能剧透）</a>
         <button id="copy-link" type="button" class="primary">复制这部电影的链接</button>
       </div>
       <p id="copy-status" role="status" class="copy-status"></p>

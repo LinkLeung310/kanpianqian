@@ -1,8 +1,15 @@
-import { categories, films as originalFilms } from "./films.js";
-import { featuredFilms } from "./featured.js";
+import { films as originalFilms } from "./films.js";
+import { featuredFilms } from "./featured.js?v=4";
 import { importedFilms } from "./imda.js";
 import { posterFor } from "./posters.js";
-import { readFilmId, selectFilms, urlForFilm } from "./search.js";
+import { readFilmId, selectFilms, urlForFilm } from "./search.js?v=4";
+import { verdicts } from "./verdicts.js?v=4";
+
+const verdictLabels = {
+  yes: "有刀子",
+  no: "没有明显刀子",
+  pending: "待核对",
+};
 
 const chineseFilms = [
   ...featuredFilms.filter((film) => film.region === "chinese"),
@@ -18,6 +25,7 @@ for (let i = 0; i < Math.max(chineseFilms.length, internationalFilms.length); i+
   if (internationalFilms[i]) films.push(internationalFilms[i]);
 }
 films.push(...importedFilms);
+films.sort((a, b) => Number(verdicts.has(b.id)) - Number(verdicts.has(a.id)));
 
 const byId = (id) => document.getElementById(id);
 const search = byId("title-search");
@@ -47,6 +55,10 @@ function element(name, className, value) {
   node.className = className;
   node.textContent = value;
   return node;
+}
+
+function verdictFor(film) {
+  return verdicts.get(film.id)?.status ?? "pending";
 }
 
 function renderPoster(film) {
@@ -97,12 +109,15 @@ function renderPoster(film) {
 
 function searchResults(resetLimit = true) {
   if (resetLimit) limit = pageSize;
-  const collection = selectedCollection ? films.filter((film) => film.region === selectedCollection) : films;
-  const shown = selectFilms(collection, search.value, selectedFilter);
+  const collection = films.filter((film) =>
+    (!selectedCollection || film.region === selectedCollection) &&
+    (!selectedFilter || verdictFor(film) === selectedFilter)
+  );
+  const shown = selectFilms(collection, search.value);
   const visible = shown.slice(0, limit);
   clear.hidden = !search.value;
   const count = shown.length > visible.length ? `显示 ${visible.length} / ${shown.length} 部` : `显示 ${shown.length} 部`;
-  byId("result-count").textContent = `${count} · 已收录 ${films.length} 部`;
+  byId("result-count").textContent = `${count} · 已核对 ${verdicts.size} / ${films.length} 部`;
   empty.hidden = shown.length !== 0;
   more.hidden = shown.length <= visible.length;
   for (const filter of filterList.children) {
@@ -114,17 +129,14 @@ function searchResults(resetLimit = true) {
   grid.replaceChildren(...visible.map((film) => {
     const card = element("button", "film-card", "");
     card.type = "button";
+    const status = verdictFor(film);
+    const verdict = element("span", "verdict", verdictLabels[status]);
+    verdict.dataset.status = status;
     card.append(
       element("span", "film-title", film.title),
       element("span", "film-original", filmSubtitle(film)),
+      verdict,
     );
-    const tags = element("span", "card-tags", "");
-    for (const category of categories) {
-      if (film.notes[category.id]) {
-        tags.append(element("span", "tag", category.label));
-      }
-    }
-    card.append(tags);
     card.addEventListener("click", () => showFilm(film, true));
     return card;
   }));
@@ -135,27 +147,10 @@ function showFilm(film, updateAddress) {
   byId("film-title").textContent = film.title;
   byId("film-meta").textContent = filmSubtitle(film);
   renderPoster(film);
-  const sourceLink = byId("film-source");
-  sourceLink.href = film.source;
-  sourceLink.textContent = film.sourceKind === "imda"
-    ? `开放数据来源 · ${film.editionDate}`
-    : "参考分类页（可能剧透）";
-  const supported = categories.filter((category) => film.notes[category.id]);
-  byId("film-summary").replaceChildren(...supported.map((category) => element("span", "tag", category.label)));
-  byId("film-details").replaceChildren(...supported.map((category) => {
-    const row = element("div", "detail-row", "");
-    row.append(
-      element("dt", "detail-label", category.label),
-      element("dd", "detail-note", film.notes[category.id]),
-    );
-    return row;
-  }));
-  const unverified = categories.filter((category) => !film.notes[category.id]);
-  const unverifiedNote = byId("unverified-tags");
-  unverifiedNote.hidden = !unverified.length;
-  unverifiedNote.textContent = unverified.length
-    ? `暂无核实：${unverified.map((category) => category.label).join("、")}`
-    : "";
+  const status = verdictFor(film);
+  const verdict = byId("film-verdict");
+  verdict.textContent = verdictLabels[status];
+  verdict.dataset.status = status;
   shareAddress.hidden = true;
   copyStatus.textContent = "";
   if (updateAddress) {
@@ -177,12 +172,12 @@ for (const [id, label] of [["", "全部电影"], ["chinese", "华语热门"], ["
   collectionList.append(button);
 }
 
-for (const category of [{ id: "", label: "全部" }, ...categories]) {
-  const filter = element("button", "filter", category.label);
+for (const [id, label] of [["", "全部"], ["yes", verdictLabels.yes], ["no", verdictLabels.no]]) {
+  const filter = element("button", "filter", label);
   filter.type = "button";
-  filter.dataset.filter = category.id;
+  filter.dataset.filter = id;
   filter.addEventListener("click", () => {
-    selectedFilter = category.id;
+    selectedFilter = id;
     searchResults();
   });
   filterList.append(filter);

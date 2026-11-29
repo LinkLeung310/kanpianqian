@@ -6,6 +6,7 @@ const chinese = [
   ["ne-zha-2", "哪吒之魔童闹海", "Ne Zha 2", 2025, au + "ne-zha-2-0", { injury: "有奇幻战斗与可见伤势。", loss: "涉及哀伤主题。", language: "有不雅用语。" }, ["哪吒2", "魔童闹海"]],
   ["detective-chinatown-1900", "唐探1900", "Detective Chinatown 1900", 2025, au + "detective-chinatown-1900-0", { injury: "有强烈暴力和受伤画面。", language: "有不雅用语。" }, ["唐人街探案1900"]],
   ["wandering-earth-2", "流浪地球2", "The Wandering Earth II", 2023, au + "wandering-earth-ii", { injury: "有动作暴力。", language: "有不雅用语。" }, ["流浪地球第二部", "The Wandering Earth 2"]],
+  ["pegasus-2", "飞驰人生2", "Pegasus 2", 2024, "", {}, ["飞驰人生第二部"]],
   ["pegasus-3", "飞驰人生3", "Pegasus 3", 2026, ifco + "0E59D1E7004BCD7A", { fear: "有轻微威胁场面。", language: "有轻微不雅用语。" }],
   ["dead-to-rights", "南京照相馆", "Dead to Rights", 2025, au + "dead-rights-0", { fear: "有持续威胁场面。", injury: "有强烈暴力。", language: "有不雅用语。" }],
   ["nobody", "浪浪山小妖怪", "Nobody", 2025, au + "nobody-5", { fear: "部分奇幻威胁场面可能让年幼观众不安。", injury: "有动画打斗。", language: "有不雅用语。" }],
@@ -14,6 +15,8 @@ const chinese = [
   ["blades-of-guardians", "镖人：风起大漠", "Blades of the Guardians", 2026, au + "blades-guardians", { fear: "有威胁场面。", injury: "有较强烈的武打和受伤画面。" }, ["镖人", "风起大漠"]],
   ["scare-out", "惊蛰无声", "Scare Out", 2026, ifco + "86F6383700476144", { fear: "有较强威胁场景。", injury: "有较强动作暴力。" }],
   ["hi-mom", "你好，李焕英", "Hi, Mom", 2021, au + "hi-mom-1", { injury: "有喜剧式肢体冲突。", language: "有不雅用语。" }],
+  ["return-to-dust", "隐入尘烟", "Return to Dust", 2022, "", {}],
+  ["lighting-up-the-stars", "人生大事", "Lighting Up the Stars", 2022, "", {}],
   ["full-river-red", "满江红", "Full River Red", 2023, au + "full-river-red", { injury: "有强烈暴力和受伤细节。", language: "有不雅用语。" }],
   ["no-more-bets", "孤注一掷", "No More Bets", 2023, bbfc + "no-more-bets-q29sbgvjdglvbjpwwc0xmde1nze5", { fear: "有威胁和紧张场景。", injury: "有强烈暴力及可见伤势。", flashes: "参考版本注明有闪烁画面。" }],
   ["yolo", "热辣滚烫", "YOLO", 2024, bbfc + "yolo-q29sbgvjdglvbjpwwc0xmde5otc0", { injury: "有持续的拳击及可见伤势。", language: "有不雅用语。" }],
@@ -34,6 +37,8 @@ const chinese = [
 
 const international = [
   ["zootopia-2", "疯狂动物城2", "Zootopia 2", 2025, au + "zootopia-2-0", { injury: "有轻度动画暴力。" }, ["Zootropolis 2", "动物方城市2"]],
+  ["robot-dreams", "机器人之梦", "Robot Dreams", 2023, "", {}, ["再见机器人"]],
+  ["anatomy-of-a-fall", "坠落的审判", "Anatomy of a Fall", 2023, "", {}, ["Anatomie d’une chute", "坠楼死亡的剖析"]],
   ["avengers-endgame", "复仇者联盟4：终局之战", "Avengers: Endgame", 2019, au + "avengers-endgame-0", { injury: "有暴力场面。" }, ["复仇者联盟4", "复联4"]],
   ["dune-2", "沙丘2", "Dune: Part Two", 2024, au + "dune-part-two", { injury: "有暴力场面。" }, ["沙丘第二部", "Dune Part 2"]],
   ["avatar-3", "阿凡达：火与烬", "Avatar: Fire and Ash", 2025, au + "avatar-fire-and-ash", { injury: "有暴力场面。", language: "有不雅用语。", loss: "涉及失去家人后的悲伤。" }, ["阿凡达3"]],
