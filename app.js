@@ -1,9 +1,9 @@
 import { films as originalFilms } from "./films.js";
-import { featuredFilms } from "./featured.js?v=4";
+import { featuredFilms } from "./featured.js?v=5";
 import { importedFilms } from "./imda.js";
 import { posterFor } from "./posters.js";
 import { readFilmId, selectFilms, urlForFilm } from "./search.js?v=4";
-import { verdicts } from "./verdicts.js?v=4";
+import { verdicts } from "./verdicts.js?v=5";
 
 const verdictLabels = {
   yes: "有刀子",
